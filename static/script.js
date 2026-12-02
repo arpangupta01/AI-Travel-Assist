@@ -1,4 +1,3 @@
-let currentThreadId = localStorage.getItem("travel_thread_id") || null;
 let latestAnswerMarkdown = "";
 
 function setPrompt(text) {
@@ -48,7 +47,7 @@ function showResult(answer, threadId) {
         resultBox.innerText = answer;
     }
 
-    threadInfo.textContent = `Thread ID: ${threadId}`;
+    threadInfo.textContent = threadId ? `Thread ID: ${threadId}` : "";
 
     resultSection.classList.remove("hidden");
 
@@ -78,8 +77,7 @@ async function sendMessage() {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                message: message,
-                thread_id: currentThreadId
+                message: message
             })
         });
 
@@ -88,9 +86,6 @@ async function sendMessage() {
         if (!response.ok || !data.success) {
             throw new Error(data.error || "Something went wrong.");
         }
-
-        currentThreadId = data.thread_id;
-        localStorage.setItem("travel_thread_id", currentThreadId);
 
         showResult(data.answer, data.thread_id);
 

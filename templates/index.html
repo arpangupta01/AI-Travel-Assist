@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07111f">
+    <meta name="description" content="Plan your next trip with TripMate AI.">
+    <title>TripMate AI | Travel Planner</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script defer src="/static/script.js"></script>
+</head>
+<body>
+    <div class="page-bg" aria-hidden="true">
+        <div class="gradient-circle circle-1"></div>
+        <div class="gradient-circle circle-2"></div>
+        <div class="gradient-circle circle-3"></div>
+    </div>
+
+    <main class="app-container">
+        <header class="hero-section">
+            <div class="badge">✈️ <span>Your AI travel companion</span></div>
+            <h1>Plan a trip<br>worth remembering.</h1>
+            <p>Tell TripMate where you want to go, when you’re traveling, and what you enjoy. Get flight ideas, hotel suggestions, and a practical itinerary in one place.</p>
+        </header>
+
+        <section class="planner-card" aria-labelledby="plannerTitle">
+            <div class="card-header">
+                <div>
+                    <h2 id="plannerTitle">Where would you like to go?</h2>
+                    <p>Include your dates, budget, departure city, or interests for a more useful plan.</p>
+                </div>
+                <div class="status-pill">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    Ready to plan
+                </div>
+            </div>
+
+            <label class="sr-only" for="userInput">Describe your travel plans</label>
+            <div class="input-area">
+                <textarea
+                    id="userInput"
+                    name="message"
+                    placeholder="For example: Plan a 5-day trip from Delhi to Goa in October, under ₹30,000, with beaches and local food."
+                    aria-describedby="inputHint"
+                ></textarea>
+                <button id="sendBtn" type="button" onclick="sendMessage()">
+                    <span id="btnText">Create my trip</span>
+                    <span id="btnLoader" class="loader hidden" aria-label="Planning your trip"></span>
+                </button>
+            </div>
+            <p id="inputHint" class="sr-only">Press Control and Enter to submit your travel request.</p>
+
+            <div class="quick-prompts" aria-label="Example travel requests">
+                <button type="button" onclick="setPrompt('Plan a 3-day weekend trip to Jaipur with historical sites and local food.')">A weekend in Jaipur</button>
+                <button type="button" onclick="setPrompt('Plan a 5-day budget-friendly trip from Delhi to Goa with beaches and local food.')">Budget trip to Goa</button>
+                <button type="button" onclick="setPrompt('Plan a 7-day family trip to Kerala with nature, relaxed activities, and good hotels.')">Family trip to Kerala</button>
+            </div>
+        </section>
+
+        <div id="errorBox" class="error-box hidden" role="alert"></div>
+
+        <section id="resultSection" class="result-section hidden" aria-labelledby="resultHeading" aria-live="polite">
+            <div class="result-header">
+                <div>
+                    <h2 id="resultHeading">Your travel plan</h2>
+                    <p id="threadInfo"></p>
+                </div>
+                <div class="result-actions">
+                    <button class="copy-btn" type="button" onclick="copyResult()">Copy plan</button>
+                    <button class="download-btn" type="button" onclick="downloadPDF()">Download PDF</button>
+                </div>
+            </div>
+            <div id="pdfContent" class="pdf-content">
+                <h1 id="pdfTitle" class="pdf-title">Your TripMate AI Travel Plan</h1>
+                <div id="resultBox" class="result-box"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>TripMate AI can help you plan. Confirm availability, prices, and travel requirements before booking.</p>
+    </footer>
+</body>
+</html>
