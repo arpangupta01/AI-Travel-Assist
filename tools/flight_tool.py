@@ -113,6 +113,8 @@ CITY_MAIN_AIRPORT = {
     "madrid": "MAD",
     "frankfurt": "FRA",
 }
+def get_airports_codes(text:str)->list[str]:
+    pass 
 
 def clean_text(text:str)->str:
     text = text.lower()
@@ -220,11 +222,14 @@ def resolve_location_to_iata(location: str):
         return None
 
     raw_location = location.strip()
+    print(f"Raw loc {raw_location}")
 
     # Direct IATA code
     if re.fullmatch(r"[A-Za-z]{3}", raw_location):
         code = raw_location.upper()
+        print(f'Code  {code}')
         if code in AIRPORTS:
+            print(f"Code  Match {code}")
             return code
 
     location_clean = clean_text(raw_location)
@@ -332,16 +337,21 @@ def parse_route(query: str):
         "worldwide flight",
         "worldwide flights",
     ]
-
-    if any(keyword in q_lower for keyword in global_keywords):
-        return None, None
+    for key in global_keywords:
+        if key in q_lower:
+            print(f"Matched Global Keyword: {key}")
+            return None, None
+    
 
     # Direct IATA code route: DAC to NRT
     codes = re.findall(r"\b[A-Z]{3}\b", q)
+    print(f"Direct codes {codes}")
 
     if len(codes) >= 2:
         dep = codes[0].upper()
         arr = codes[1].upper()
+        print(dep)
+        print(arr)
         return dep, arr
 
     # Pattern: from X to Y
@@ -349,13 +359,17 @@ def parse_route(query: str):
         r"\bfrom\s+(.+?)\s+\bto\s+(.+?)(?:\s+(?:on|for|under|including|with|in|at)\b|[.!?]|$)",
         q_lower,
     )
+    print(f"Match pattern {match} with query {q_lower}")
 
     if match:
+        print("Pattern match hua")
         origin_text = match.group(1)
         dest_text = match.group(2)
+        print(f" origin {origin_text}  , destination {dest_text}")
 
         dep_iata = resolve_location_to_iata(origin_text)
         arr_iata = resolve_location_to_iata(dest_text)
+        print(f" dep iata {dep_iata} && arr iata {arr_iata}")
 
         return dep_iata, arr_iata
 
@@ -371,6 +385,7 @@ def parse_route(query: str):
 
         dep_iata = resolve_location_to_iata(origin_text)
         arr_iata = resolve_location_to_iata(dest_text)
+        print(f" dep iata {dep_iata} && arr iata {arr_iata}")
 
         return dep_iata, arr_iata
 
@@ -462,6 +477,8 @@ def search_flights(query: str, limit: int = 10):
         )
 
     dep_iata, arr_iata = parse_route(query)
+    print(f"Depat iata {dep_iata}")
+    print(f"Arr iata {arr_iata}")
 
     params = {
         "access_key": API_KEY,
@@ -475,8 +492,11 @@ def search_flights(query: str, limit: int = 10):
         params["arr_iata"] = arr_iata
 
     try:
+        print(params)
         response = requests.get(BASE_URL, params=params, timeout=30)
+        print(response)
         data = response.json()
+        print(data)
     except requests.exceptions.RequestException as e:
         return f"Flight API request failed: {e}"
     except ValueError:
@@ -522,6 +542,6 @@ def search_flights(query: str, limit: int = 10):
     return f"{route_info}\n\n" + "\n\n---\n\n".join(formatted_flights)
 
 if __name__ == "__main__":
-    print(search_flights("Plan a 7 days Japan trip from Bangladesh"))
+    print(search_flights("Plan a 7 days trip from delhi to goa"))
     print("\n" + "=" * 80 + "\n")
-    print(search_flights("all country flight info"))
+   

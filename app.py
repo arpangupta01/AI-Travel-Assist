@@ -3,14 +3,15 @@ import traceback
 import uvicorn
 
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, JSONResponse
-from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
+from fastapi.responses import  JSONResponse
+
 from pydantic import BaseModel
 
 from backend import run_travel_agent
 
 BASE_DIR = Path(__file__).resolve().parent
+from City.city import City
+from Airport_City_Data.airport import Airports
 
 app = FastAPI(
     title="TripMate AI",
@@ -19,116 +20,20 @@ app = FastAPI(
 )
 
 
-app.mount(
-    "/static",
-    StaticFiles(directory=str(BASE_DIR / "static")),
-    name="static"
-)
+city=City()
+text="i want to go from delhi to Goa"
+city_data=city.get_city(text)
+src=city_data.source
+print(src)
+dest=city_data.dest
+print(dest)
+airport=Airports()
+src_airport=airport.resolve_airport(src)
+print(src_airport)
 
+dest_airport=airport.resolve_airport(dest)
+print(dest_airport)
 
-templates = Jinja2Templates(
-    directory=str(BASE_DIR / "templates")
-)
-
-
-
-class TravelRequest(BaseModel):
-    message: str
-
-
-GREETINGS = {
-    "hi",
-    "hello",
-    "hey",
-    "hiya",
-    "good morning",
-    "good afternoon",
-    "good evening",
-}
-
-
-
-@app.get("/", response_class=HTMLResponse)
-async def home(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="index.html",
-        context={}
-    )
-
-
-@app.post("/api/travel")
-async def travel_planner(request_data: TravelRequest):
-    try:
-        user_message = request_data.message.strip()
-
-        if not user_message:
-            return JSONResponse(
-                status_code=400,
-                content={
-                    "success": False,
-                    "error": "Message cannot be empty."
-                }
-            )
-
-        normalized_message = user_message.casefold().strip().strip(".,!?;:")
-        if normalized_message in GREETINGS:
-            return JSONResponse(
-                content={
-                    "success": True,
-                    "thread_id": None,
-                    "answer": (
-                        "Hi! I can help plan a trip. Tell me your destination, "
-                        "travel dates or duration, starting city, and budget."
-                    ),
-                    "flight_results": "",
-                    "hotel_results": "",
-                    "itinerary": "",
-                    "llm_calls": 0,
-                }
-            )
-
-        result = run_travel_agent(
-            user_input=user_message
-        )
-
-        return JSONResponse(
-            content={
-                "success": True,
-                "thread_id": result["thread_id"],
-                "answer": result["answer"],
-                "flight_results": result["flight_results"],
-                "hotel_results": result["hotel_results"],
-                "itinerary": result["itinerary"],
-                "llm_calls": result["llm_calls"],
-            }
-        )
-
-    except Exception as e:
-        print("ERROR:", e)
-        traceback.print_exc()
-
-        return JSONResponse(
-            status_code=500,
-            content={
-                "success": False,
-                "error": str(e)
-            }
-        )
-
-
-
-@app.get("/health")
-async def health_check():
-    return {
-        "status": "ok",
-        "message": "AI Travel Planner API is running"
-    }
-
-
-@app.get("/favicon.ico")
-async def favicon():
-    return JSONResponse(content={})
 
 
 
