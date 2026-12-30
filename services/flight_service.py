@@ -58,9 +58,10 @@ class FlightService:
 
                     "arr_iata": destination,
 
-                    "limit": 100
+                    "limit": 5
                 }
             )
+            print(f"Flight result for {source } { destination}  is {response}")
 
             if response.is_error:
 
@@ -71,6 +72,7 @@ class FlightService:
                 )
 
             data = response.json()
+            print(f"Flight data {data}")
 
             if data.get("error"):
 

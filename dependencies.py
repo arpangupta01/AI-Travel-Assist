@@ -27,7 +27,7 @@ from observers.logging_observer import LoggingObserver
 from services.city_normalizer import CityNormalizer
 
 from services.airport_resolver import (
-    AirportResolverService
+    AirportResolverServices
 )
 
 from services.airport_research_service import (
@@ -44,7 +44,7 @@ from services.flight_service import FlightService
 @dataclass
 class Dependencies:
 
-    resolver: AirportResolverService
+    resolver: AirportResolverServices
 
     research: AirportResearchService
 
@@ -102,12 +102,15 @@ def create_dependencies(
 
         api_key=settings.GROQ_API_KEY,
 
-        temperature=0
+        temperature=0,
+        max_tokens=3500,
+        reasoning_effort="low",
+        max_retries=0
     )
 
     return Dependencies(
 
-        resolver=AirportResolverService(
+        resolver=AirportResolverServices(
 
             repository=repository,
 
@@ -116,7 +119,7 @@ def create_dependencies(
 
         research=AirportResearchService(
 
-            strategy=cached_strategy,
+            strategy=tavily_strategy,
 
             event_manager=event_manager,
 

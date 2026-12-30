@@ -43,8 +43,7 @@ class AirportNodes:
             return {
                 "error": str(exc)
             }
-
-        return {
+        data={
 
             "source": route.source,
 
@@ -66,6 +65,8 @@ class AirportNodes:
 
             "error": None
         }
+        print(data)
+        return  data
 
 
     def route_after_resolution(

@@ -97,6 +97,18 @@ class DictionaryAirportRepository(
         
         return [self._airports[code] for code in codes]
     
+    
+    async def get_by_iata(
+        self,
+        code: str
+    ) -> Airport | None:
+
+        return self._airports.get(
+            code.upper().strip()
+        )
+
+
+    
                 
         
                           

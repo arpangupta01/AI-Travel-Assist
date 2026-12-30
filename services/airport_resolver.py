@@ -23,6 +23,7 @@ class AirportResolverServices:
         source=self._normalizer.normalize(source)
         
         destination=self._normalizer.normalize(destination)
+        logger.info(f"Src {source} && dest {destination}")
         
         if not source or not destination:
             raise ValueError(
@@ -30,8 +31,11 @@ class AirportResolverServices:
             )
         
         source_airports=await self._repository.get_by_city(source)
+        print(f"Source Airports {source_airports}")
         
         destination_airports=await self._repository.get_by_city(destination)
+        
+        print(f"dest airport {destination_airports}")
         print(f"Source Airport {source_airports} for source {source}")
         print(f"Destination Airports {destination_airports} for {destination}")
         

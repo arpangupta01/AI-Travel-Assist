@@ -54,8 +54,8 @@ class CityNormalizer:
         return self._aliases.get(normalized,normalized)  
         
         
-normalizer = CityNormalizer()
 
 
 
-print(normalizer.normalize("mumbai"))        
+
+      

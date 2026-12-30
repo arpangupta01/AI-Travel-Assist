@@ -30,7 +30,7 @@ class TavilyResearchStrategy(
 
                 "search_depth": "basic",
 
-                "max_results": 5,
+                "max_results": 1,
 
                 "include_answer": False,
 
